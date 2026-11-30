@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aina Bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>')</script>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, warm, a little playful — Ai running the shop with you
+   IDEA: a little living bakery diorama above the shop's daily order pad
+   PICTURE: animated canvas shop — Ai, oven, shelf, door, customers queueing
+   COLOUR and TYPE: strawberry-milk pink walls, warm wood, cocoa ink, raspberry accent; Mitr + IBM Plex Sans Thai
+   LAYOUT: title + stats, scene, Ai's portrait beside her lines, tabs, one card per step of the 7-step day */
+:root{color-scheme:light dark;--bg:light-dark(#fff7f3,#1c1315);--card:light-dark(#fff,#2a1d20);--pink:light-dark(#f7d3dc,#43262e);--ink:light-dark(#3a2320,#f6e8e3);--mute:light-dark(#7d5f59,#c9aba5);--acc:light-dark(#d23f69,#ff86a6);--accInk:light-dark(#fff,#2a1016);--line:light-dark(#efd9d2,#47332f);--ok:light-dark(#2f7d4f,#86d9a6);--warn:light-dark(#a8670f,#f2b45e);--bad:light-dark(#c0392b,#ff8f80);--code:light-dark(#fbefe9,#231719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,36px)}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+.hero{background:var(--pink);padding:16px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.st{background:var(--card);border-radius:12px;padding:8px 10px}
+.st b{display:block;font:600 18px Mitr,sans-serif;white-space:nowrap}.st span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 var(--line)}
+#scene{display:block;width:100%;aspect-ratio:400/240;background:#f9d9e1}
+.view{position:relative;overflow:hidden}
+.hud{position:absolute;z-index:2;pointer-events:none;font:600 12px/1.3 Mitr,'IBM Plex Sans Thai',sans-serif;color:#3a2320;display:flex;flex-direction:column;gap:4px}
+.hud>div{background:rgba(255,255,255,.9);border-radius:10px;padding:3px 8px;box-shadow:0 1px 4px #0002;width:max-content;max-width:100%}
+:root[data-theme=dark] .hud,.hud{}
+.hl{left:8px;top:8px;align-items:flex-start}.hr{right:8px;top:8px;align-items:flex-end}
+.hm{font-size:17px!important;padding:3px 10px!important;transition:color .3s,transform .3s}.hm.up{color:#2f7d4f;transform:scale(1.08)}.hm.down{color:#c0392b}
+.hs.st{color:#d23f69}.hs.sp{background:#d23f69!important;color:#fff}
+.hb2{display:inline-block;width:46px;height:6px;border-radius:3px;background:#efd9d2;margin-left:6px;vertical-align:middle;overflow:hidden}.hb2 i{display:block;height:100%;background:#d23f69;width:0;transition:width .5s}
+#hEv{display:flex;flex-wrap:wrap;gap:4px;background:none!important;box-shadow:none!important;padding:0!important}#hEv span{background:#fff3c4;border-radius:10px;padding:2px 8px;box-shadow:0 1px 4px #0002}
+.hbm{left:8px;right:8px;bottom:8px;flex-direction:row;flex-wrap:wrap;gap:4px;justify-content:center}.hbm>div{font-size:11.5px}.hbm .lo,.hr .lo{background:#ffe1dc!important;color:#c0392b}.hm.neg{color:#c0392b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hud{color:#f6e8e3}:root:not([data-theme=light]) .hud>div{background:rgba(42,29,32,.9)}:root:not([data-theme=light]) #hEv span{background:#5a4a20}}
+:root[data-theme=dark] .hud{color:#f6e8e3}:root[data-theme=dark] .hud>div{background:rgba(42,29,32,.9)}:root[data-theme=dark] #hEv span{background:#5a4a20}
+@media(max-width:600px){.hud{font-size:10.5px}.hm{font-size:14px!important}.hl{left:5px;top:5px}.hr{right:5px;top:5px}.hbm{left:5px;right:5px;bottom:5px}.hbm>div{font-size:10px;padding:2px 6px}.hb2{width:34px}h1{font-size:22px}.hero{padding-top:10px}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:none}
+#scene{position:relative;z-index:1}
+.view.is3d #gl{display:block}
+.talk{display:grid;grid-template-columns:clamp(112px,30%,190px) minmax(0,1fr);align-items:end;background:var(--card);border-top:2px solid var(--line);position:relative;z-index:2}
+#pt{position:relative;margin-top:-64px;cursor:pointer}
+#pt img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite}
+#pt.bounce img{animation:hop .45s ease-out 3}
+#pt i{position:absolute;top:40%;width:10%;height:4.5%;border-radius:50%;background:radial-gradient(#f58aa3,#f58aa300 70%);opacity:0;transition:opacity .4s}
+#pt i:first-of-type{left:30%}#pt i:last-of-type{left:52%;top:39%}
+#pt.shy i{opacity:.95}#pt.shy img{animation:sway 1.2s ease-in-out 2}
+.say{padding:10px 12px 12px;align-self:stretch;display:flex;flex-direction:column;gap:6px}
+.sayhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#aib,#autob{min-height:32px;padding:0 10px;font-size:12.5px}
+#say{font-size:14px!important;color:var(--mute);margin:0!important}
+#log{max-height:190px;min-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.m{max-width:92%;padding:7px 10px;border-radius:12px;font-size:14.5px;line-height:1.45}.m.ai{background:var(--code);align-self:flex-start;border-top-left-radius:4px}.m.me{background:var(--acc);color:var(--accInk);align-self:flex-end;border-top-right-radius:4px}
+.m em{color:var(--mute)}.ma{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ma button{min-height:36px;font-size:13.5px;padding:0 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.chips button{flex:none;min-height:34px;font-size:13px;padding:0 10px;border-radius:17px}
+#cf{display:flex;gap:6px}#ci{flex:1;font:16px 'IBM Plex Sans Thai',sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}#ci:focus-visible{outline:3px solid var(--acc);outline-offset:1px}.say b{display:block;font:600 13px Mitr,sans-serif;color:var(--acc)}.say p{margin:2px 0 0;font-size:15.5px}
+.say em{color:var(--mute)}
+@keyframes breathe{50%{transform:scale(1.012)}}
+@keyframes hop{50%{transform:translateY(-6%)}}
+@keyframes sway{30%{transform:rotate(-2deg)}70%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){#pt img,#pt.bounce img,#pt.shy img{animation:none}}
+@media(max-width:600px){#pt{margin-top:-44px}.talk{grid-template-columns:92px minmax(0,1fr)}#log{max-height:170px}}.view.is3d #scene{background:transparent;touch-action:pan-y;cursor:grab}
+
+.tabs{display:flex;gap:6px;margin:14px 0 0;overflow-x:auto}.tabs button{flex:1 0 auto;white-space:nowrap;padding:0 12px}
+button{font:600 15px "IBM Plex Sans Thai",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on,.go{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.track{display:flex;gap:4px;list-style:none;padding:0;margin:16px 0 10px;overflow-x:auto}
+.track li{flex:1 0 auto;font-size:13px;text-align:center;padding:6px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.track li.now{background:var(--acc);color:var(--accInk);border-color:var(--acc)}.track li.done{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:10px 0 18px}
+pre{background:var(--code);border-radius:12px;padding:10px 12px;font:13.5px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .nm{flex:1 1 160px}.row small{display:block;color:var(--mute);font-size:13px}
+.qty{display:flex;align-items:center;gap:4px}.qty button{min-width:44px;padding:0 8px}
+.qty output{min-width:54px;text-align:center;font:600 18px Mitr,sans-serif;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts .go{flex:1}
+.note{font-size:13px;color:var(--mute)}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--acc);margin-right:3px}.dots i.f{background:var(--acc)}
+.lock{opacity:.5}
+.confirm{background:var(--pink);border-radius:12px;padding:12px;margin-top:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}}
+
+/* 7.0.2 one-screen layout */
+html,body{height:100%}body{overflow:hidden}
+#app{height:100dvh;overflow:hidden;display:flex;flex-direction:column;max-width:900px;margin:0 auto;position:relative;background:var(--bg)}
+.topbar{flex:none;display:flex;align-items:center;gap:5px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:var(--pink);overflow-x:auto;font:600 12.5px Mitr,'IBM Plex Sans Thai',sans-serif}
+.topbar>div{flex:none;background:var(--card);border-radius:10px;padding:4px 8px;white-space:nowrap}
+.topbar .hm{font-size:15px;padding:3px 10px;transition:color .3s,transform .3s}.topbar .hm.up{color:var(--ok);transform:scale(1.06)}.topbar .hm.down,.topbar .hm.neg{color:var(--bad)}
+.topbar .lo{background:#ffe1dc;color:#c0392b}.topbar .sp{background:var(--acc);color:var(--accInk)}
+.stage2{position:relative;flex:1 1 auto;min-height:40dvh}
+.stage2 .view{position:absolute;inset:0;overflow:hidden}
+.stage2 #scene{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.stage2 #gl{position:absolute;inset:0}
+.view #pt{position:absolute;right:-2%;bottom:0;height:min(74%,62vw);width:auto;max-width:56%;margin:0;aspect-ratio:502/560;transform:translateY(106%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);z-index:3;cursor:pointer}
+.view #pt.show{transform:none}.view #pt img{animation:none}.view #pt.show.bounce img{animation:hop .45s ease-out 3}.view #pt.show.shy img{animation:sway 1.2s ease-in-out 2}
+.sayb{position:absolute;left:0;right:0;bottom:40px;margin:0 auto;width:max-content;max-width:86%;background:rgba(255,255,255,.95);color:#3a2320;border-radius:14px;padding:5px 12px;font-size:13.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:2;box-shadow:0 2px 8px #0003}
+.sayb.show{opacity:1}.sayb em{color:#7d5f59}
+.dock{flex:none;background:var(--card);border-top:2px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.dhead{display:flex;align-items:center;gap:6px}
+.dhead img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:52% 14%;border:2px solid var(--acc);flex:none;background:var(--pink)}
+.dhead b{font:600 13px Mitr,sans-serif;color:var(--acc);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:16px}.mini.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#last{font-size:15px;line-height:1.45;max-height:24dvh;overflow-y:auto;cursor:pointer}
+#last .tx{display:block}#last .tx em{color:var(--mute)}#last .ma{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#last .ma button{min-height:40px;font-size:14px}#last .ma button:first-child{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#last .more{font-size:12px;color:var(--mute)}
+.bnav{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:6}
+.bnav button{border:0;border-radius:0;background:none;min-height:50px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;color:var(--mute)}
+.bnav button span{font-size:18px;line-height:1.1}.bnav button.on{color:var(--acc);background:var(--pink)}
+.sheet{position:absolute;left:0;right:0;top:var(--toph,44px);bottom:var(--navh,52px);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0005;transform:translateY(105%);transition:transform .28s ease;display:flex;flex-direction:column;z-index:5;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.shhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font:600 16px Mitr,sans-serif}
+.shbody{flex:1;overflow-y:auto;padding:8px 12px 24px;-webkit-overflow-scrolling:touch}
+.shbody .card{margin:6px 0 12px;padding:14px}
+#p_chat #log{max-height:none;min-height:0;padding-top:8px}
+#p_chat .chips{position:sticky;top:-8px;background:var(--bg);padding:6px 0;z-index:1}
+.stage2 .hud{z-index:2}.stage2 .hl{left:6px;top:6px}.stage2 .hbm{left:6px;right:6px;bottom:6px;justify-content:flex-start}
+tr.bad td{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){.sheet,.view #pt{transition:none}}
+.view #pt{height:min(66%,58vw);max-width:46%;aspect-ratio:auto;right:8px;bottom:8px}
+.view #pt img{height:100%;width:auto;max-width:100%;display:block;border-radius:16px;border:3px solid #fff;box-shadow:0 8px 20px #0005;object-fit:cover;object-position:50% 20%}
+.figcard{padding:10px!important;background:linear-gradient(#f3ecfa,#e6dcf2)!important}
+#aiFig,.figimg{display:block;width:100%;height:min(52vh,420px);border-radius:12px}.figimg{object-fit:contain}
+.figb{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.figcard .note{color:#6b5a7a}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar" id="topbar">
+    <div class="hm" id="hMoney">0 ฿</div><div id="hDay"></div><div><b id="hLv">Lv 1</b><span class="hb2"><i id="hExp"></i></span></div><div id="hRep"></div><div id="hMew"></div><div class="sp" id="hSp" hidden></div>
+  </div>
+  <div class="stage2"><div class="view" id="view"><canvas id="gl"></canvas><canvas id="scene" aria-label="ฉากร้านเบเกอรี่แบบ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
+    <div class="hud hl"><div class="hs st" id="hStat"></div><div id="hEv"></div></div>
+    <div class="hud hbm" id="hBot"></div>
+    <div class="sayb" id="say"></div>
+    <div id="pt" data-act="pt"><img id="ptImg" alt="ไอ"></div>
+  </div></div>
+  <div class="dock">
+    <div class="dhead"><img id="ava" alt=""><b>ไอ · ผู้จัดการร้าน</b><button id="autob" class="mini" data-act="autotoggle" type="button">▶ ไอดูแล</button><button id="aib" class="mini" data-act="aitoggle" type="button">AI ปิด</button></div>
+    <div id="last" data-act="sheet" data-id="chat"></div>
+    <form id="cf"><input id="ci" placeholder="พิมพ์สั่งไอ เช่น ซื้อไข่ 1 แผง" autocomplete="off" enterkeyhint="send"><button class="go">ส่ง</button></form>
+  </div>
+  <nav class="bnav" id="bnav">
+    <button data-act="sheet" data-id="play"><span>🏪</span>ร้าน</button><button data-act="sheet" data-id="chat"><span>💬</span>แชท</button><button data-act="sheet" data-id="stock"><span>📦</span>สต๊อก</button><button data-act="sheet" data-id="ai"><span>👩</span>ไอ</button><button data-act="sheet" data-id="shop"><span>⬆</span>อัปเกรด</button><button data-act="sheet" data-id="notes"><span>📜</span>แพท</button>
+  </nav>
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="shhead"><b id="shTitle"></b><button class="mini" data-act="sheet" data-id="">ปิด ✕</button></div>
+    <div class="shbody">
+      <div id="p_chat" hidden><div class="chips"><button data-act="chip" data-id="อนุมัติ">อนุมัติแผน</button><button data-act="chip" data-id="แนะนำแผน">วางแผนอบ</button><button data-act="chip" data-id="สั่งของ">สั่งของ</button><button data-act="chip" data-id="ดูสต๊อก">ดูสต๊อก</button><button data-act="chip" data-id="สรุปวันนี้">สรุป</button><button data-act="chip" data-id="หยุด">หยุด</button><button data-act="chip" data-id="ทำต่อ">ทำต่อ</button><button data-act="chip" data-id="ช่วย">ช่วย</button></div><div id="log"></div></div>
+      <div id="p_play" hidden><div id="main"></div></div>
+      <div id="p_stock" hidden></div><div id="p_ai" hidden></div><div id="p_shop" hidden></div><div id="p_notes" hidden></div>
+    </div>
+  </section>
+</div>
+<script>
+/* ตัวเรียกไฟล์: ดึงไฟล์เกม ไอ และมิว มาต่อกันแล้วรันเป็นสคริปต์เดียว (ลำดับสำคัญ) */
+(async()=>{
+  const FILES=["game/data.js", "ai/ai.js", "game/scene2d.js", "mew/mew.js", "game/shop3d.js", "game/ui.js", "game/logic.js", "ai/brain.js", "game/hud.js", "game/save.js"];
+  try{
+    const parts=await Promise.all(FILES.map(f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()})));
+    const s=document.createElement('script');
+    s.textContent='{\n'+parts.map((p,i)=>'/* ==== '+FILES[i]+' ==== */\n'+p).join('\n')+'\n}\n//# sourceURL=aina-bakery.js';
+    document.body.appendChild(s);
+  }catch(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:16px;font:16px sans-serif;color:#b33">โหลดไฟล์เกมไม่ได้: '+String(e.message||e)+' — ลองรีเฟรชอีกครั้งนะคะ</p>')}
+})();
+</script>
+</body>
+</html>
